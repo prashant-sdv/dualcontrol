@@ -101,9 +101,10 @@ Requirements: QNX SDP 8.0 (a free QNX Everywhere licence is enough), Ubuntu 22.0
 24.04 (WSL2 works), QEMU with networking set up for `mkqnximage` (`check-net` passes),
 Python 3.8+.
 
-### 1. Build
+### 1. Get the code and build
 
 ```sh
+git clone https://github.com/prashant-sdv/dualcontrol.git ~/dualcontrol
 source ~/qnx800/qnxsdp-env.sh
 cd ~/dualcontrol/qnx
 make                    # x86_64 for the QEMU VM; output in build/x86_64/
@@ -114,7 +115,7 @@ make                    # x86_64 for the QEMU VM; output in build/x86_64/
 ```sh
 mkdir -p ~/qnx-vm/dualcontrol && cd ~/qnx-vm/dualcontrol
 mkqnximage --type=qemu --arch=x86_64 --hostname=dualcontrol --build
-~/dualcontrol/qnx/image/install_snippets.sh .
+bash ~/dualcontrol/qnx/image/install_snippets.sh .
 mkqnximage --build --run
 ```
 
@@ -172,7 +173,7 @@ your image and then the DualControl rules are checked:
 
 ```sh
 cd ~/qnx-vm/dualcontrol
-~/dualcontrol/qnx/image/install_snippets.sh . --mode secpol
+bash ~/dualcontrol/qnx/image/install_snippets.sh . --mode secpol
 
 # 1. Learning run: policy generation on, nothing enforced yet
 mkqnximage --secpol=open --policy=$HOME/dualcontrol/qnx/secpol/dualcontrol_rules.txt --build --run
@@ -209,7 +210,8 @@ Run `dc_demo.sh secpol`. In scene 4 the rogue now reports
 If your image has `slm` (check `mkqnximage --help=slm` for the option on your SDP):
 
 ```sh
-~/dualcontrol/qnx/image/install_snippets.sh . --mode slm && mkqnximage --build --run
+cd ~/qnx-vm/dualcontrol
+bash ~/dualcontrol/qnx/image/install_snippets.sh . --mode slm && mkqnximage --build --run
 ```
 
 Then crash the AI doorway: `slay -s SIGSEGV dc_bridge`. SLM starts it again and the
