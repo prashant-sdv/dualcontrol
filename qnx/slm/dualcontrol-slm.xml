@@ -1,0 +1,23 @@
+<SLM:system>
+
+  <SLM:component name="dc_vehicle">
+    <SLM:command>/data/dualcontrol/bin/dc_vehicle</SLM:command>
+    <SLM:waitfor wait="pathname">/dev/name/local/dc_vehicle</SLM:waitfor>
+    <SLM:repair backoff="1">restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="dc_gate">
+    <SLM:command>/data/dualcontrol/bin/dc_gate</SLM:command>
+    <SLM:depend>dc_vehicle</SLM:depend>
+    <SLM:waitfor wait="pathname">/dev/name/local/dc_gate</SLM:waitfor>
+    <SLM:repair backoff="1">restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="dc_bridge">
+    <SLM:command>/data/dualcontrol/bin/dc_bridge</SLM:command>
+    <SLM:args>-p 5555</SLM:args>
+    <SLM:depend>dc_gate</SLM:depend>
+    <SLM:repair backoff="1">restart</SLM:repair>
+  </SLM:component>
+
+</SLM:system>

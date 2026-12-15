@@ -1,0 +1,39 @@
+# DualControl - host-side (Linux) targets. No QNX needed.
+#
+#   make -f Makefile.host test        unit tests of the gate logic
+#   make -f Makefile.host qnx-check   syntax-check the QNX sources with stub headers
+#   make -f Makefile.host sim         build the host simulator (agent rehearsal only)
+
+CC      ?= gcc
+CFLAGS  := -O2 -g -Wall -Wextra -Werror -Iqnx/common
+PORTABLE := qnx/common/dc_rules.c qnx/common/dc_core.c qnx/common/dc_vehicle_model.c \
+            qnx/common/dc_line.c qnx/common/dc_util.c
+OUT     := build/host
+
+.PHONY: all test qnx-check sim clean
+
+all: test qnx-check sim
+
+$(OUT):
+	mkdir -p $@
+
+$(OUT)/test_core: tests/test_core.c $(PORTABLE) | $(OUT)
+	$(CC) $(CFLAGS) -o $@ tests/test_core.c $(PORTABLE)
+
+test: $(OUT)/test_core
+	./$(OUT)/test_core
+
+qnx-check:
+	@for f in qnx/src/*.c qnx/common/dc_qnx.c; do \
+	  echo "  check $$f"; \
+	  $(CC) $(CFLAGS) -D_GNU_SOURCE -fsyntax-only -Itests/qnx_stub $$f || exit 1; \
+	done
+	@echo "QNX sources pass the syntax check (stub headers)."
+
+sim: $(OUT)/dc_sim
+
+$(OUT)/dc_sim: tools/host_sim/dc_sim.c $(PORTABLE) | $(OUT)
+	$(CC) $(CFLAGS) -o $@ tools/host_sim/dc_sim.c $(PORTABLE)
+
+clean:
+	rm -rf build

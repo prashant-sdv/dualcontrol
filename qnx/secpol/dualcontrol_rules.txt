@@ -1,0 +1,40 @@
+# DualControl - security policy rules (QNX SDP 8.0 policy language)
+#
+# These are the rules that matter for the demo. A complete system policy also
+# needs rules for every other service on the image (devb, io-sock, ksh, sshd...),
+# so do not use this file alone. Merge it into a policy generated for your image
+# (README, "Kernel-enforced mode"):
+#
+#   1. mkqnximage ... --secpol=open --policy=dualcontrol_rules.txt
+#   2. boot, run dc_start.sh secpol and the normal demo scenes (NOT dc_rogue)
+#   3. copy /dev/secpolgenerate/policy to the host as policy.txt
+#   4. check that policy.txt has NO rule letting dc_bridge_t or dc_rogue_t
+#      connect to dc_vehicle_t, then rebuild with
+#      mkqnximage ... --secpol=secure --policy=policy.txt
+
+# ---- types ---------------------------------------------------------------
+type dc_vehicle_t;   # vehicle body controller (trusted)
+type dc_gate_t;      # the safety gate (trusted)
+type dc_bridge_t;    # the AI doorway (untrusted side)
+type dc_rogue_t;     # simulated malware inside the AI domain (test tool)
+
+# ---- who may register which name -----------------------------------------
+allow_attach dc_vehicle_t /dev/name/local/dc_vehicle;
+allow_attach dc_gate_t    /dev/name/local/dc_gate;
+
+# ---- who may connect to whom ---------------------------------------------
+# Only the gate talks to the vehicle.
+allow dc_gate_t dc_vehicle_t:channel connect;
+
+# The AI side may only reach the gate, which checks every request.
+allow { dc_bridge_t dc_rogue_t } dc_gate_t:channel connect;
+
+# Deliberately missing (this is the whole point):
+#   allow dc_bridge_t dc_vehicle_t:channel connect;
+#   allow dc_rogue_t  dc_vehicle_t:channel connect;
+# so the kernel refuses ConnectAttach() from the AI side to the vehicle.
+#
+# Your root shell (and the dc_say / dc_sms / dc_vctl tools it runs) also needs
+# to connect to dc_gate_t and dc_vehicle_t, and to start processes with these
+# types (settypeid). The generated policy adds those rules for the shell's type
+# when you run the demo in open mode.
